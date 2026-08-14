@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Produtos</title>
+
+    <!-- PERMISSÕES -->
+    <script src="/permissoes.js"></script>
+
+    <script>
+      verificarPermissao("produtos");
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #090b18;
+        color: white;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #11152a;
+        border-right: 1px solid #242947;
+        padding: 25px 18px;
+        position: fixed;
+        left: 0;
+        top: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 35px;
+        padding: 0 10px;
+      }
+
+      .logo-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        font-size: 22px;
+      }
+
+      .logo h2 {
+        font-size: 22px;
+      }
+
+      .logo span {
+        color: #8c7eff;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: #aeb3ca;
+        padding: 13px 15px;
+        border-radius: 10px;
+        transition: 0.2s;
+        font-size: 14px;
+      }
+
+      .menu a:hover,
+      .menu a.ativo {
+        color: white;
+        background: #272d52;
+      }
+
+      .sair {
+        margin-top: 35px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2a1732;
+        color: #ff7890;
+        font-weight: bold;
+      }
+
+      .main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px;
+      }
+
+      .topbar {
+        margin-bottom: 25px;
+      }
+
+      .topbar h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .topbar p {
+        color: #9298b0;
+        font-size: 14px;
+      }
+
+      .conteudo {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 25px;
+        align-items: start;
+      }
+
+      .painel {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 16px;
+        padding: 25px;
+      }
+
+      .painel h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      .grupo {
+        margin-bottom: 16px;
+      }
+
+      .grupo label {
+        display: block;
+        margin-bottom: 7px;
+        color: #cfd3e7;
+        font-size: 13px;
+      }
+
+      .grupo input,
+      .grupo select,
+      .grupo textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border-radius: 9px;
+        border: 1px solid #343956;
+        background: #0f1429;
+        color: white;
+        outline: none;
+      }
+
+      .grupo textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+
+      .grupo input:focus,
+      .grupo select:focus,
+      .grupo textarea:focus {
+        border-color: #7d6fff;
+      }
+
+      .linha {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .mensagem {
+        margin-top: 15px;
+        min-height: 20px;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .sucesso {
+        color: #5ee6a8;
+      }
+
+      .erro {
+        color: #ff7187;
+      }
+
+      .tabela-container {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+      }
+
+      th,
+      td {
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid #262c4b;
+        font-size: 13px;
+      }
+
+      th {
+        color: #969cb6;
+        font-weight: normal;
+      }
+
+      td {
+        color: #e8eaf4;
+      }
+
+      .estoque-baixo {
+        color: #ffb454;
+        font-weight: bold;
+      }
+
+      .vazio {
+        color: #858ba4;
+        text-align: center;
+        padding: 30px;
+      }
+
+      @media (max-width: 1100px) {
+        .conteudo {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🎮</div>
+
+        <h2>Game<span>Store</span></h2>
+      </div>
+
+      <nav class="menu">
+        <a href="/dashboard.html"> 🏠 Dashboard </a>
+
+        <a href="/produtos.html" class="ativo"> 🎮 Produtos </a>
+
+        <a href="/setores.html"> 🏢 Setores </a>
+
+        <a href="/usuarios.html"> 👤 Usuários </a>
+
+        <a href="/pedidos.html"> 🛒 Novo Pedido </a>
+
+        <a href="/acompanhamento.html"> 📦 Acompanhamento </a>
+
+        <a href="/caixa.html"> 💰 Fluxo de Caixa </a>
+
+        <a href="/historico.html"> 📜 Histórico </a>
+
+        <a href="/relatorios.html"> 📊 Relatórios </a>
+      </nav>
+
+      <button class="sair" id="btnSair">Sair</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1>Produtos</h1>
+
+        <p>Cadastre e acompanhe os produtos da GameStore.</p>
+      </div>
+
+      <div class="conteudo">
+        <section class="painel">
+          <h2>Novo produto</h2>
+
+          <form id="formProduto">
+            <div class="grupo">
+              <label for="nome"> Nome do produto </label>
+
+              <input
+                type="text"
+                id="nome"
+                placeholder="Ex: EA Sports FC 26"
+                required
+              />
+            </div>
+
+            <div class="linha">
+              <div class="grupo">
+                <label for="categoria"> Categoria </label>
+
+                <select id="categoria" required>
+                  <option value="">Selecione</option>
+
+                  <option value="Jogo">Jogo</option>
+
+                  <option value="Console">Console</option>
+
+                  <option value="Controle">Controle</option>
+
+                  <option value="Acessório">Acessório</option>
+
+                  <option value="Gift Card">Gift Card</option>
+
+                  <option value="Periférico">Periférico</option>
+                </select>
+              </div>
+
+              <div class="grupo">
+                <label for="plataforma"> Plataforma </label>
+
+                <select id="plataforma">
+                  <option value="">Não se aplica</option>
+
+                  <option value="PlayStation 5">PlayStation 5</option>
+
+                  <option value="Xbox Series">Xbox Series</option>
+
+                  <option value="Nintendo Switch">Nintendo Switch</option>
+
+                  <option value="PC">PC</option>
+
+                  <option value="Multiplataforma">Multiplataforma</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="linha">
+              <div class="grupo">
+                <label for="preco"> Preço </label>
+
+                <input
+                  type="number"
+                  id="preco"
+                  min="0"
+                  step="0.01"
+                  placeholder="0,00"
+                  required
+                />
+              </div>
+
+              <div class="grupo">
+                <label for="estoque"> Estoque </label>
+
+                <input type="number" id="estoque" min="0" value="0" required />
+              </div>
+            </div>
+
+            <div class="grupo">
+              <label for="setor"> Setor responsável </label>
+
+              <select id="setor">
+                <option value="">Nenhum setor</option>
+              </select>
+            </div>
+
+            <div class="grupo">
+              <label for="descricao"> Descrição </label>
+
+              <textarea
+                id="descricao"
+                placeholder="Descrição do produto..."
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn">Cadastrar produto</button>
+
+            <div id="mensagem" class="mensagem"></div>
+          </form>
+        </section>
+
+        <section class="painel">
+          <h2>Produtos cadastrados</h2>
+
+          <div class="tabela-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Produto</th>
+                  <th>Categoria</th>
+                  <th>Plataforma</th>
+                  <th>Preço</th>
+                  <th>Estoque</th>
+                  <th>Setor</th>
+                </tr>
+              </thead>
+
+              <tbody id="listaProdutos"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const usuario = obterUsuarioAtual();
+
+      const formProduto = document.getElementById("formProduto");
+
+      const mensagem = document.getElementById("mensagem");
+
+      const listaProdutos = document.getElementById("listaProdutos");
+
+      const setorSelect = document.getElementById("setor");
+
+      // ==========================================
+      // CARREGAR SETORES
+      // ==========================================
+
+      async function carregarSetores() {
+        try {
+          const resposta = await fetch("/api/setores");
+
+          const setores = await resposta.json();
+
+          setorSelect.innerHTML = '<option value="">Nenhum setor</option>';
+
+          setores.forEach((setor) => {
+            const option = document.createElement("option");
+
+            option.value = setor.id;
+
+            option.textContent = setor.nome;
+
+            setorSelect.appendChild(option);
+          });
+        } catch (erro) {
+          console.error("Erro ao carregar setores:", erro);
+        }
+      }
+
+      // ==========================================
+      // CARREGAR PRODUTOS
+      // ==========================================
+
+      async function carregarProdutos() {
+        try {
+          const resposta = await fetch("/api/produtos");
+
+          const produtos = await resposta.json();
+
+          listaProdutos.innerHTML = "";
+
+          if (produtos.length === 0) {
+            listaProdutos.innerHTML = `
+
+            <tr>
+
+              <td
+                colspan="7"
+                class="vazio"
+              >
+                Nenhum produto cadastrado.
+              </td>
+
+            </tr>
+
+          `;
+
+            return;
+          }
+
+          produtos.forEach((produto) => {
+            const linha = document.createElement("tr");
+
+            const preco = Number(produto.preco).toLocaleString("pt-BR", {
+              style: "currency",
+
+              currency: "BRL",
+            });
+
+            const classeEstoque = produto.estoque <= 5 ? "estoque-baixo" : "";
+
+            linha.innerHTML = `
+
+              <td>
+                #${produto.id}
+              </td>
+
+              <td>
+                ${produto.nome}
+              </td>
+
+              <td>
+                ${produto.categoria}
+              </td>
+
+              <td>
+                ${produto.plataforma || "-"}
+              </td>
+
+              <td>
+                ${preco}
+              </td>
+
+              <td class="${classeEstoque}">
+                ${produto.estoque}
+              </td>
+
+              <td>
+                ${produto.setor_nome || "-"}
+              </td>
+
+            `;
+
+            listaProdutos.appendChild(linha);
+          });
+        } catch (erro) {
+          listaProdutos.innerHTML = `
+
+          <tr>
+
+            <td
+              colspan="7"
+              class="vazio"
+            >
+              Erro ao carregar produtos.
+            </td>
+
+          </tr>
+
+        `;
+        }
+      }
+
+      // ==========================================
+      // CADASTRAR PRODUTO
+      // ==========================================
+
+      formProduto.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        mensagem.textContent = "Cadastrando...";
+
+        mensagem.className = "mensagem";
+
+        const produto = {
+          nome: document.getElementById("nome").value.trim(),
+
+          categoria: document.getElementById("categoria").value,
+
+          plataforma: document.getElementById("plataforma").value,
+
+          preco: Number(document.getElementById("preco").value),
+
+          estoque: Number(document.getElementById("estoque").value),
+
+          setor_id: setorSelect.value ? Number(setorSelect.value) : null,
+
+          descricao: document.getElementById("descricao").value.trim(),
+        };
+
+        try {
+          const resposta = await fetch("/api/produtos", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(produto),
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem || "Erro ao cadastrar produto.");
+          }
+
+          mensagem.textContent = "Produto cadastrado com sucesso!";
+
+          mensagem.className = "mensagem sucesso";
+
+          formProduto.reset();
+
+          await carregarProdutos();
+        } catch (erro) {
+          mensagem.textContent = erro.message;
+
+          mensagem.className = "mensagem erro";
+        }
+      });
+
+      // ==========================================
+      // SAIR
+      // ==========================================
+
+      document.getElementById("btnSair").addEventListener("click", function () {
+        sairDoSistema();
+      });
+
+      // ==========================================
+      // INICIAR
+      // ==========================================
+
+      carregarSetores();
+
+      carregarProdutos();
+    </script>
+  </body>
+</html>

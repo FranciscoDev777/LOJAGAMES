@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Dashboard</title>
+
+    <script src="/permissoes.js"></script>
+
+    <script>
+      verificarPermissao("dashboard");
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #090b18;
+        color: white;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #11152a;
+        border-right: 1px solid #242947;
+        padding: 25px 18px;
+
+        position: fixed;
+        top: 0;
+        left: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        margin-bottom: 35px;
+        padding: 0 10px;
+      }
+
+      .logo-icon {
+        width: 45px;
+        height: 45px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 12px;
+
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+
+        font-size: 22px;
+      }
+
+      .logo h2 {
+        font-size: 22px;
+      }
+
+      .logo span {
+        color: #8c7eff;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: #aeb3ca;
+
+        padding: 13px 15px;
+
+        border-radius: 10px;
+
+        font-size: 14px;
+
+        transition: 0.2s;
+      }
+
+      .menu a:hover,
+      .menu a.ativo {
+        color: white;
+        background: #272d52;
+      }
+
+      .sair {
+        margin-top: 35px;
+
+        width: 100%;
+
+        padding: 12px;
+
+        border: none;
+        border-radius: 10px;
+
+        cursor: pointer;
+
+        background: #2a1732;
+
+        color: #ff7890;
+
+        font-weight: bold;
+      }
+
+      .main {
+        margin-left: 250px;
+
+        width: calc(100% - 250px);
+
+        min-height: 100vh;
+
+        padding: 30px;
+      }
+
+      .topbar {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-bottom: 30px;
+      }
+
+      .titulo h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .titulo p {
+        color: #9298b0;
+        font-size: 14px;
+      }
+
+      .usuario {
+        background: #151a32;
+
+        border: 1px solid #252b4b;
+
+        padding: 12px 16px;
+
+        border-radius: 12px;
+
+        text-align: right;
+      }
+
+      .usuario strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .usuario span {
+        color: #9298b0;
+        font-size: 12px;
+      }
+
+      .aviso-cargo {
+        margin-bottom: 25px;
+
+        background: #151a32;
+
+        border: 1px solid #252b4b;
+
+        border-radius: 14px;
+
+        padding: 16px 18px;
+
+        color: #b9bfd8;
+
+        font-size: 13px;
+      }
+
+      .aviso-cargo strong {
+        color: #9c91ff;
+      }
+
+      .cards {
+        display: grid;
+
+        grid-template-columns: repeat(4, 1fr);
+
+        gap: 20px;
+
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background: #12172e;
+
+        border: 1px solid #242a4a;
+
+        border-radius: 16px;
+
+        padding: 22px;
+      }
+
+      .icone {
+        font-size: 26px;
+        margin-bottom: 15px;
+      }
+
+      .card p {
+        color: #9399b3;
+
+        font-size: 13px;
+
+        margin-bottom: 8px;
+      }
+
+      .card h2 {
+        font-size: 27px;
+      }
+
+      .atalhos {
+        background: #12172e;
+
+        border: 1px solid #242a4a;
+
+        border-radius: 16px;
+
+        padding: 25px;
+      }
+
+      .atalhos h2 {
+        font-size: 20px;
+
+        margin-bottom: 20px;
+      }
+
+      .atalhos-grid {
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+
+        gap: 15px;
+      }
+
+      .atalho {
+        text-decoration: none;
+
+        color: white;
+
+        background: #1a203d;
+
+        border: 1px solid #2a3158;
+
+        border-radius: 14px;
+
+        padding: 22px;
+
+        transition: 0.2s;
+      }
+
+      .atalho:hover {
+        transform: translateY(-2px);
+
+        background: #232a50;
+      }
+
+      .atalho span {
+        display: block;
+
+        font-size: 26px;
+
+        margin-bottom: 12px;
+      }
+
+      .atalho strong {
+        display: block;
+
+        margin-bottom: 5px;
+      }
+
+      .atalho p {
+        color: #9298b0;
+
+        font-size: 12px;
+      }
+
+      .erro {
+        color: #ff7187;
+        margin-top: 15px;
+      }
+
+      .oculto {
+        display: none !important;
+      }
+
+      @media (max-width: 1000px) {
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .atalhos-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🎮</div>
+
+        <h2>Game<span>Store</span></h2>
+      </div>
+
+      <nav class="menu">
+        <a href="/dashboard.html" class="ativo"> 🏠 Dashboard </a>
+
+        <a href="/produtos.html" id="menuProdutos"> 🎮 Produtos </a>
+
+        <a href="/setores.html" id="menuSetores"> 🏢 Setores </a>
+
+        <a href="/usuarios.html" id="menuUsuarios"> 👤 Usuários </a>
+
+        <a href="/pedidos.html" id="menuPedidos"> 🛒 Novo Pedido </a>
+
+        <a href="/acompanhamento.html" id="menuAcompanhamento">
+          📦 Acompanhamento
+        </a>
+
+        <a href="/caixa.html" id="menuCaixa"> 💰 Fluxo de Caixa </a>
+
+        <a href="/historico.html" id="menuHistorico"> 📜 Histórico </a>
+
+        <a href="/relatorios.html" id="menuRelatorios"> 📊 Relatórios </a>
+      </nav>
+
+      <button class="sair" id="btnSair">Sair</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="titulo">
+          <h1>Dashboard</h1>
+
+          <p>Visão geral da GameStore</p>
+        </div>
+
+        <div class="usuario">
+          <strong id="nomeUsuario"> Usuário </strong>
+
+          <span id="cargoUsuario"> Cargo </span>
+        </div>
+      </header>
+
+      <div class="aviso-cargo" id="avisoCargo"></div>
+
+      <section class="cards">
+        <div class="card" id="cardProdutos">
+          <div class="icone">🎮</div>
+
+          <p>Produtos cadastrados</p>
+
+          <h2 id="totalProdutos">0</h2>
+        </div>
+
+        <div class="card" id="cardPedidos">
+          <div class="icone">🛒</div>
+
+          <p>Pedidos em aberto</p>
+
+          <h2 id="pedidosAbertos">0</h2>
+        </div>
+
+        <div class="card" id="cardVendas">
+          <div class="icone">💰</div>
+
+          <p>Total de vendas</p>
+
+          <h2 id="totalVendas">0</h2>
+        </div>
+
+        <div class="card" id="cardFaturamento">
+          <div class="icone">📈</div>
+
+          <p>Faturamento</p>
+
+          <h2 id="faturamento">R$ 0,00</h2>
+        </div>
+      </section>
+
+      <section class="atalhos">
+        <h2>Acesso rápido</h2>
+
+        <div class="atalhos-grid">
+          <a href="/produtos.html" class="atalho" id="atalhoProdutos">
+            <span>🎮</span>
+
+            <strong> Produtos </strong>
+
+            <p>Cadastrar e controlar estoque</p>
+          </a>
+
+          <a href="/pedidos.html" class="atalho" id="atalhoPedidos">
+            <span>🛒</span>
+
+            <strong> Novo pedido </strong>
+
+            <p>Registrar uma venda</p>
+          </a>
+
+          <a href="/usuarios.html" class="atalho" id="atalhoUsuarios">
+            <span>👤</span>
+
+            <strong> Funcionários </strong>
+
+            <p>Gerenciar usuários</p>
+          </a>
+
+          <a
+            href="/acompanhamento.html"
+            class="atalho"
+            id="atalhoAcompanhamento"
+          >
+            <span>📦</span>
+
+            <strong> Acompanhamento </strong>
+
+            <p>Acompanhar pedidos</p>
+          </a>
+
+          <a href="/caixa.html" class="atalho" id="atalhoCaixa">
+            <span>💳</span>
+
+            <strong> Fluxo de Caixa </strong>
+
+            <p>Pagamentos e movimentações</p>
+          </a>
+
+          <a href="/setores.html" class="atalho" id="atalhoSetores">
+            <span>🏢</span>
+
+            <strong> Setores </strong>
+
+            <p>Gerenciar setores</p>
+          </a>
+
+          <a href="/historico.html" class="atalho" id="atalhoHistorico">
+            <span>📜</span>
+
+            <strong> Histórico </strong>
+
+            <p>Consultar vendas</p>
+          </a>
+
+          <a href="/relatorios.html" class="atalho" id="atalhoRelatorios">
+            <span>📊</span>
+
+            <strong> Relatórios </strong>
+
+            <p>Resultados gerenciais</p>
+          </a>
+        </div>
+
+        <div id="mensagem" class="erro"></div>
+      </section>
+    </main>
+
+    <script>
+      const usuario = obterUsuarioAtual();
+
+      if (usuario) {
+        document.getElementById("nomeUsuario").textContent = usuario.nome;
+
+        document.getElementById("cargoUsuario").textContent = usuario.cargo;
+
+        configurarPermissoes();
+      }
+
+      function esconder(id) {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+          elemento.classList.add("oculto");
+        }
+      }
+
+      function mostrar(id) {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+          elemento.classList.remove("oculto");
+        }
+      }
+
+      function esconderTudo() {
+        [
+          "menuProdutos",
+          "menuSetores",
+          "menuUsuarios",
+          "menuPedidos",
+          "menuAcompanhamento",
+          "menuCaixa",
+          "menuHistorico",
+          "menuRelatorios",
+
+          "atalhoProdutos",
+          "atalhoSetores",
+          "atalhoUsuarios",
+          "atalhoPedidos",
+          "atalhoAcompanhamento",
+          "atalhoCaixa",
+          "atalhoHistorico",
+          "atalhoRelatorios",
+
+          "cardProdutos",
+          "cardPedidos",
+          "cardVendas",
+          "cardFaturamento",
+        ].forEach(esconder);
+      }
+
+      function configurarPermissoes() {
+        esconderTudo();
+
+        const cargo = usuario.cargo;
+
+        const aviso = document.getElementById("avisoCargo");
+
+        if (cargo === "Administrador") {
+          [
+            "menuProdutos",
+            "menuSetores",
+            "menuUsuarios",
+            "menuPedidos",
+            "menuAcompanhamento",
+            "menuCaixa",
+            "menuHistorico",
+            "menuRelatorios",
+
+            "atalhoProdutos",
+            "atalhoSetores",
+            "atalhoUsuarios",
+            "atalhoPedidos",
+            "atalhoAcompanhamento",
+            "atalhoCaixa",
+            "atalhoHistorico",
+            "atalhoRelatorios",
+
+            "cardProdutos",
+            "cardPedidos",
+            "cardVendas",
+            "cardFaturamento",
+          ].forEach(mostrar);
+
+          aviso.innerHTML = `
+          Você está conectado como
+          <strong>Administrador</strong>.
+          Acesso completo ao sistema.
+        `;
+
+          return;
+        }
+
+        if (cargo === "Gerente") {
+          [
+            "menuProdutos",
+            "menuSetores",
+            "menuUsuarios",
+            "menuPedidos",
+            "menuAcompanhamento",
+            "menuCaixa",
+            "menuHistorico",
+            "menuRelatorios",
+
+            "atalhoProdutos",
+            "atalhoSetores",
+            "atalhoUsuarios",
+            "atalhoPedidos",
+            "atalhoAcompanhamento",
+            "atalhoCaixa",
+            "atalhoHistorico",
+            "atalhoRelatorios",
+
+            "cardProdutos",
+            "cardPedidos",
+            "cardVendas",
+            "cardFaturamento",
+          ].forEach(mostrar);
+
+          aviso.innerHTML = `
+          Você está conectado como
+          <strong>Gerente</strong>.
+          Acesso completo à operação.
+        `;
+
+          return;
+        }
+
+        if (cargo === "Atendente") {
+          [
+            "menuPedidos",
+            "menuHistorico",
+
+            "atalhoPedidos",
+            "atalhoHistorico",
+
+            "cardPedidos",
+          ].forEach(mostrar);
+
+          aviso.innerHTML = `
+          Você está conectado como
+          <strong>Atendente</strong>.
+          Registre e consulte pedidos.
+        `;
+
+          return;
+        }
+
+        if (cargo === "Estoque") {
+          [
+            "menuProdutos",
+            "menuAcompanhamento",
+
+            "atalhoProdutos",
+            "atalhoAcompanhamento",
+
+            "cardProdutos",
+            "cardPedidos",
+          ].forEach(mostrar);
+
+          aviso.innerHTML = `
+          Você está conectado no
+          <strong>Estoque</strong>.
+          Controle produtos e separação.
+        `;
+
+          return;
+        }
+
+        if (cargo === "Caixa") {
+          [
+            "menuAcompanhamento",
+            "menuCaixa",
+            "menuHistorico",
+
+            "atalhoAcompanhamento",
+            "atalhoCaixa",
+            "atalhoHistorico",
+
+            "cardVendas",
+            "cardFaturamento",
+          ].forEach(mostrar);
+
+          aviso.innerHTML = `
+          Você está conectado no
+          <strong>Caixa</strong>.
+          Registre pagamentos e acompanhe as vendas.
+        `;
+
+          return;
+        }
+
+        if (cargo === "Retirada") {
+          ["menuAcompanhamento", "atalhoAcompanhamento", "cardPedidos"].forEach(
+            mostrar,
+          );
+
+          aviso.innerHTML = `
+          Você está conectado no setor de
+          <strong>Retirada</strong>.
+          Finalize a entrega dos pedidos.
+        `;
+
+          return;
+        }
+
+        aviso.innerHTML = `
+        Cargo sem permissões configuradas.
+      `;
+      }
+
+      async function carregarResumo() {
+        try {
+          const resposta = await fetch("/api/dashboard/resumo");
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem || "Erro ao carregar dashboard.");
+          }
+
+          if (dados.total_produtos !== undefined) {
+            document.getElementById("totalProdutos").textContent =
+              dados.total_produtos;
+          }
+
+          if (dados.pedidos_abertos !== undefined) {
+            document.getElementById("pedidosAbertos").textContent =
+              dados.pedidos_abertos;
+          }
+
+          if (dados.total_vendas !== undefined) {
+            document.getElementById("totalVendas").textContent =
+              dados.total_vendas;
+          }
+
+          if (dados.faturamento !== undefined) {
+            document.getElementById("faturamento").textContent = Number(
+              dados.faturamento,
+            ).toLocaleString("pt-BR", {
+              style: "currency",
+
+              currency: "BRL",
+            });
+          }
+        } catch (erro) {
+          document.getElementById("mensagem").textContent = erro.message;
+        }
+      }
+
+      document.getElementById("btnSair").addEventListener("click", function () {
+        sairDoSistema();
+      });
+
+      carregarResumo();
+    </script>
+  </body>
+</html>

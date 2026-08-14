@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Usuários</title>
+
+    <!-- SISTEMA DE PERMISSÕES -->
+    <script src="/permissoes.js"></script>
+
+    <script>
+      verificarPermissao("usuarios");
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #090b18;
+        color: white;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #11152a;
+        border-right: 1px solid #242947;
+        padding: 25px 18px;
+        position: fixed;
+        left: 0;
+        top: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 35px;
+        padding: 0 10px;
+      }
+
+      .logo-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        font-size: 22px;
+      }
+
+      .logo h2 {
+        font-size: 22px;
+      }
+
+      .logo span {
+        color: #8c7eff;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: #aeb3ca;
+        padding: 13px 15px;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .menu a:hover,
+      .menu a.ativo {
+        color: white;
+        background: #272d52;
+      }
+
+      .sair {
+        margin-top: 35px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2a1732;
+        color: #ff7890;
+        font-weight: bold;
+      }
+
+      .main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .topbar h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .topbar p {
+        color: #9298b0;
+        font-size: 14px;
+      }
+
+      .usuario-logado {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        padding: 12px 16px;
+        border-radius: 12px;
+        text-align: right;
+      }
+
+      .usuario-logado strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .usuario-logado span {
+        color: #9298b0;
+        font-size: 12px;
+      }
+
+      .conteudo {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 25px;
+        align-items: start;
+      }
+
+      .painel {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 16px;
+        padding: 25px;
+      }
+
+      .painel h2 {
+        margin-bottom: 20px;
+        font-size: 20px;
+      }
+
+      .grupo {
+        margin-bottom: 16px;
+      }
+
+      .grupo label {
+        display: block;
+        margin-bottom: 7px;
+        color: #cfd3e7;
+        font-size: 13px;
+      }
+
+      .grupo input,
+      .grupo select {
+        width: 100%;
+        padding: 12px 13px;
+        border-radius: 9px;
+        border: 1px solid #343956;
+        background: #0f1429;
+        color: white;
+        outline: none;
+      }
+
+      .grupo input:focus,
+      .grupo select:focus {
+        border-color: #7d6fff;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+      }
+
+      .mensagem {
+        margin-top: 15px;
+        min-height: 20px;
+        text-align: center;
+        font-size: 13px;
+      }
+
+      .sucesso {
+        color: #5ee6a8;
+      }
+
+      .erro {
+        color: #ff7187;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid #262c4b;
+        font-size: 13px;
+      }
+
+      th {
+        color: #969cb6;
+        font-weight: normal;
+      }
+
+      td {
+        color: #e8eaf4;
+      }
+
+      .cargo {
+        display: inline-block;
+        background: #242a50;
+        color: #bdb6ff;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+      }
+
+      .vazio {
+        text-align: center;
+        color: #858ba4;
+        padding: 30px;
+      }
+
+      @media (max-width: 1000px) {
+        .conteudo {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🎮</div>
+
+        <h2>Game<span>Store</span></h2>
+      </div>
+
+      <nav class="menu">
+        <a href="/dashboard.html"> 🏠 Dashboard </a>
+
+        <a href="/produtos.html"> 🎮 Produtos </a>
+
+        <a href="/setores.html"> 🏢 Setores </a>
+
+        <a href="/usuarios.html" class="ativo"> 👤 Usuários </a>
+
+        <a href="/pedidos.html"> 🛒 Novo Pedido </a>
+
+        <a href="/acompanhamento.html"> 📦 Acompanhamento </a>
+
+        <a href="/caixa.html"> 💰 Fluxo de Caixa </a>
+
+        <a href="/historico.html"> 📜 Histórico </a>
+
+        <a href="/relatorios.html"> 📊 Relatórios </a>
+      </nav>
+
+      <button class="sair" id="btnSair">Sair</button>
+    </aside>
+
+    <!-- CONTEÚDO -->
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Funcionários</h1>
+
+          <p>Cadastre e gerencie os usuários da GameStore.</p>
+        </div>
+
+        <div class="usuario-logado">
+          <strong id="nomeUsuario"> Usuário </strong>
+
+          <span id="cargoUsuario"> Cargo </span>
+        </div>
+      </header>
+
+      <div class="conteudo">
+        <!-- CADASTRO -->
+
+        <section class="painel">
+          <h2>Novo funcionário</h2>
+
+          <form id="formUsuario">
+            <div class="grupo">
+              <label> Nome </label>
+
+              <input
+                type="text"
+                id="nome"
+                placeholder="Nome do funcionário"
+                required
+              />
+            </div>
+
+            <div class="grupo">
+              <label> E-mail </label>
+
+              <input
+                type="email"
+                id="email"
+                placeholder="funcionario@gamestore.com"
+                required
+              />
+            </div>
+
+            <div class="grupo">
+              <label> Senha </label>
+
+              <input
+                type="password"
+                id="senha"
+                placeholder="Digite uma senha"
+                minlength="4"
+                required
+              />
+            </div>
+
+            <div class="grupo">
+              <label> Cargo </label>
+
+              <select id="cargo" required>
+                <option value="">Selecione</option>
+
+                <option value="Administrador">Administrador</option>
+
+                <option value="Gerente">Gerente</option>
+
+                <option value="Atendente">Atendente</option>
+
+                <option value="Estoque">Estoque</option>
+
+                <option value="Caixa">Caixa</option>
+
+                <option value="Retirada">Retirada</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn">Cadastrar funcionário</button>
+
+            <div id="mensagem" class="mensagem"></div>
+          </form>
+        </section>
+
+        <!-- LISTAGEM -->
+
+        <section class="painel">
+          <h2>Funcionários cadastrados</h2>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+
+                <th>Nome</th>
+
+                <th>E-mail</th>
+
+                <th>Cargo</th>
+              </tr>
+            </thead>
+
+            <tbody id="listaUsuarios"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // ==========================================
+      // DADOS DO USUÁRIO
+      // ==========================================
+
+      const usuario = obterUsuarioAtual();
+
+      if (usuario) {
+        document.getElementById("nomeUsuario").textContent = usuario.nome;
+
+        document.getElementById("cargoUsuario").textContent = usuario.cargo;
+      }
+
+      const formUsuario = document.getElementById("formUsuario");
+
+      const mensagem = document.getElementById("mensagem");
+
+      const listaUsuarios = document.getElementById("listaUsuarios");
+
+      // ==========================================
+      // LISTAR FUNCIONÁRIOS
+      // ==========================================
+
+      async function carregarUsuarios() {
+        try {
+          const resposta = await fetch("/api/usuarios", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const dados = await resposta.json();
+
+          if (resposta.status === 401 || resposta.status === 403) {
+            throw new Error(dados.mensagem || "Você não possui permissão.");
+          }
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem || "Erro ao carregar funcionários.");
+          }
+
+          listaUsuarios.innerHTML = "";
+
+          if (dados.length === 0) {
+            listaUsuarios.innerHTML = `
+
+            <tr>
+
+              <td
+                colspan="4"
+                class="vazio"
+              >
+
+                Nenhum funcionário cadastrado.
+
+              </td>
+
+            </tr>
+
+          `;
+
+            return;
+          }
+
+          dados.forEach((funcionario) => {
+            const linha = document.createElement("tr");
+
+            linha.innerHTML = `
+
+              <td>
+                #${funcionario.id}
+              </td>
+
+              <td>
+                ${funcionario.nome}
+              </td>
+
+              <td>
+                ${funcionario.email}
+              </td>
+
+              <td>
+
+                <span class="cargo">
+                  ${funcionario.cargo}
+                </span>
+
+              </td>
+
+            `;
+
+            listaUsuarios.appendChild(linha);
+          });
+        } catch (erro) {
+          listaUsuarios.innerHTML = `
+
+          <tr>
+
+            <td
+              colspan="4"
+              class="vazio erro"
+            >
+
+              ${erro.message}
+
+            </td>
+
+          </tr>
+
+        `;
+        }
+      }
+
+      // ==========================================
+      // CADASTRAR FUNCIONÁRIO
+      // ==========================================
+
+      formUsuario.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const nome = document.getElementById("nome").value.trim();
+
+        const email = document.getElementById("email").value.trim();
+
+        const senha = document.getElementById("senha").value;
+
+        const cargo = document.getElementById("cargo").value;
+
+        mensagem.textContent = "Cadastrando...";
+
+        mensagem.className = "mensagem";
+
+        try {
+          const resposta = await fetch("/api/usuarios", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+
+              Authorization: `Bearer ${token}`,
+            },
+
+            body: JSON.stringify({
+              nome,
+              email,
+              senha,
+              cargo,
+            }),
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem || "Erro ao cadastrar funcionário.");
+          }
+
+          mensagem.textContent = "Funcionário cadastrado com sucesso!";
+
+          mensagem.className = "mensagem sucesso";
+
+          formUsuario.reset();
+
+          await carregarUsuarios();
+        } catch (erro) {
+          mensagem.textContent = erro.message;
+
+          mensagem.className = "mensagem erro";
+        }
+      });
+
+      // ==========================================
+      // SAIR
+      // ==========================================
+
+      document.getElementById("btnSair").addEventListener("click", function () {
+        sairDoSistema();
+      });
+
+      // ==========================================
+      // INICIAR
+      // ==========================================
+
+      carregarUsuarios();
+    </script>
+  </body>
+</html>

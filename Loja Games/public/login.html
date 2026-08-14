@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Login</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #090b18, #11162c, #1b1240);
+        color: white;
+      }
+
+      .login-container {
+        width: 100%;
+        max-width: 420px;
+        padding: 20px;
+      }
+
+      .login-box {
+        background: rgba(18, 22, 45, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      .logo {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .logo-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 15px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6d5dfc, #9a4dff);
+        font-size: 34px;
+      }
+
+      .logo h1 {
+        font-size: 30px;
+        margin-bottom: 6px;
+      }
+
+      .logo h1 span {
+        color: #8b7cff;
+      }
+
+      .logo p {
+        color: #a9aec5;
+        font-size: 14px;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #d4d7e7;
+        font-size: 14px;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 14px 15px;
+        border-radius: 10px;
+        border: 1px solid #343956;
+        background: #12162c;
+        color: white;
+        outline: none;
+        font-size: 15px;
+        transition: 0.2s;
+      }
+
+      .input-group input:focus {
+        border-color: #796cff;
+        box-shadow: 0 0 0 3px rgba(121, 108, 255, 0.15);
+      }
+
+      .input-group input::placeholder {
+        color: #6f748f;
+      }
+
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        background: linear-gradient(135deg, #6657f5, #9348ef);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+      }
+
+      #mensagem {
+        min-height: 24px;
+        margin-top: 18px;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .erro {
+        color: #ff6b81;
+      }
+
+      .sucesso {
+        color: #58e6a9;
+      }
+
+      .login-teste {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid #2b3049;
+        text-align: center;
+        color: #8f94ac;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="login-container">
+      <div class="login-box">
+        <div class="logo">
+          <div class="logo-icon">🎮</div>
+
+          <h1>Game<span>Store</span></h1>
+
+          <p>Sistema de gerenciamento</p>
+        </div>
+
+        <form id="loginForm">
+          <div class="input-group">
+            <label for="email"> E-mail </label>
+
+            <input
+              type="email"
+              id="email"
+              placeholder="Digite seu e-mail"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="senha"> Senha </label>
+
+            <input
+              type="password"
+              id="senha"
+              placeholder="Digite sua senha"
+              required
+            />
+          </div>
+
+          <button type="submit" id="btnEntrar">Entrar</button>
+
+          <div id="mensagem"></div>
+        </form>
+
+        <div class="login-teste">
+          Login para teste:<br />
+          admin@gamestore.com<br />
+          Senha: 123456
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const loginForm = document.getElementById("loginForm");
+
+      const mensagem = document.getElementById("mensagem");
+
+      const btnEntrar = document.getElementById("btnEntrar");
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+
+        const senha = document.getElementById("senha").value;
+
+        mensagem.textContent = "Entrando...";
+
+        mensagem.className = "";
+
+        btnEntrar.disabled = true;
+
+        try {
+          const resposta = await fetch("/api/login", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              email,
+              senha,
+            }),
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem || "Não foi possível entrar.");
+          }
+
+          localStorage.setItem("token", dados.token);
+
+          localStorage.setItem("usuario", JSON.stringify(dados.usuario));
+
+          mensagem.textContent = "Login realizado com sucesso!";
+
+          mensagem.className = "sucesso";
+
+          setTimeout(() => {
+            window.location.href = "/dashboard.html";
+          }, 500);
+        } catch (erro) {
+          mensagem.textContent = erro.message;
+
+          mensagem.className = "erro";
+
+          btnEntrar.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Relatórios</title>
+
+    <script src="/permissoes.js"></script>
+
+    <script>
+      verificarPermissao("relatorios");
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #090b18;
+        color: white;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #11152a;
+        border-right: 1px solid #242947;
+        padding: 25px 18px;
+        position: fixed;
+        left: 0;
+        top: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 35px;
+        padding: 0 10px;
+      }
+
+      .logo-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        font-size: 22px;
+      }
+
+      .logo h2 {
+        font-size: 22px;
+      }
+
+      .logo span {
+        color: #8c7eff;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: #aeb3ca;
+        padding: 13px 15px;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .menu a:hover,
+      .menu a.ativo {
+        color: white;
+        background: #272d52;
+      }
+
+      .sair {
+        margin-top: 35px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2a1732;
+        color: #ff7890;
+        font-weight: bold;
+      }
+
+      .main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .topbar p {
+        color: #9298b0;
+        font-size: 14px;
+      }
+
+      .topbar-acoes {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .usuario {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        padding: 10px 14px;
+        border-radius: 10px;
+        text-align: right;
+      }
+
+      .usuario strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .usuario span {
+        color: #9298b0;
+        font-size: 11px;
+      }
+
+      .btn-atualizar {
+        border: none;
+        padding: 11px 16px;
+        border-radius: 9px;
+        background: #272e55;
+        color: white;
+        cursor: pointer;
+      }
+
+      .aviso {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        border-radius: 13px;
+        padding: 15px 18px;
+        margin-bottom: 25px;
+        color: #aeb4ce;
+        font-size: 13px;
+      }
+
+      .aviso strong {
+        color: #9d92ff;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+      }
+
+      .card {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 15px;
+        padding: 22px;
+      }
+
+      .card .icone {
+        font-size: 26px;
+        margin-bottom: 14px;
+      }
+
+      .card span {
+        display: block;
+        color: #9298b0;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .card strong {
+        font-size: 27px;
+      }
+
+      .roxo {
+        color: #9a8dff;
+      }
+
+      .verde {
+        color: #5ee6a8;
+      }
+
+      .azul {
+        color: #73b8ff;
+      }
+
+      .laranja {
+        color: #ffb86b;
+      }
+
+      .painel {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 25px;
+      }
+
+      .painel h2 {
+        margin-bottom: 20px;
+        font-size: 19px;
+      }
+
+      .indicadores {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .indicador {
+        background: #191f3b;
+        border: 1px solid #292f53;
+        border-radius: 12px;
+        padding: 18px;
+      }
+
+      .indicador span {
+        display: block;
+        color: #9298b0;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .indicador strong {
+        font-size: 22px;
+      }
+
+      .barra-container {
+        margin-top: 14px;
+        width: 100%;
+        height: 10px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #252b4b;
+      }
+
+      .barra {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        transition: width 0.4s;
+      }
+
+      .mensagem {
+        color: #ff788e;
+        margin-top: 15px;
+        font-size: 13px;
+      }
+
+      @media (max-width: 1100px) {
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .indicadores {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🎮</div>
+        <h2>Game<span>Store</span></h2>
+      </div>
+
+      <nav class="menu">
+        <a href="/dashboard.html"> 🏠 Dashboard </a>
+
+        <a href="/produtos.html"> 🎮 Produtos </a>
+
+        <a href="/setores.html"> 🏢 Setores </a>
+
+        <a href="/usuarios.html"> 👤 Usuários </a>
+
+        <a href="/pedidos.html"> 🛒 Novo Pedido </a>
+
+        <a href="/acompanhamento.html"> 📦 Acompanhamento </a>
+
+        <a href="/caixa.html"> 💰 Fluxo de Caixa </a>
+
+        <a href="/historico.html"> 📜 Histórico </a>
+
+        <a href="/relatorios.html" class="ativo"> 📊 Relatórios </a>
+      </nav>
+
+      <button class="sair" id="btnSair">Sair</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Relatórios Gerenciais</h1>
+
+          <p>Visão geral do desempenho da GameStore.</p>
+        </div>
+
+        <div class="topbar-acoes">
+          <div class="usuario">
+            <strong id="nomeUsuario"> Usuário </strong>
+
+            <span id="cargoUsuario"> Cargo </span>
+          </div>
+
+          <button class="btn-atualizar" onclick="carregarRelatorio()">
+            ↻ Atualizar
+          </button>
+        </div>
+      </header>
+
+      <div class="aviso" id="avisoCargo"></div>
+
+      <section class="cards">
+        <div class="card">
+          <div class="icone">🎮</div>
+
+          <span> Produtos cadastrados </span>
+
+          <strong id="totalProdutos" class="roxo"> 0 </strong>
+        </div>
+
+        <div class="card">
+          <div class="icone">🛒</div>
+
+          <span> Pedidos em aberto </span>
+
+          <strong id="pedidosAbertos" class="laranja"> 0 </strong>
+        </div>
+
+        <div class="card">
+          <div class="icone">✅</div>
+
+          <span> Total de vendas </span>
+
+          <strong id="totalVendas" class="azul"> 0 </strong>
+        </div>
+
+        <div class="card">
+          <div class="icone">💰</div>
+
+          <span> Faturamento </span>
+
+          <strong id="faturamento" class="verde"> R$ 0,00 </strong>
+        </div>
+      </section>
+
+      <section class="painel">
+        <h2>📈 Indicadores</h2>
+
+        <div class="indicadores">
+          <div class="indicador">
+            <span> Ticket médio das vendas </span>
+
+            <strong id="ticketMedio" class="verde"> R$ 0,00 </strong>
+          </div>
+
+          <div class="indicador">
+            <span> Proporção de pedidos em aberto </span>
+
+            <strong id="percentualAbertos" class="laranja"> 0% </strong>
+
+            <div class="barra-container">
+              <div id="barraAbertos" class="barra"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mensagem" class="mensagem"></div>
+      </section>
+    </main>
+
+    <script>
+      const usuario = obterUsuarioAtual();
+
+      if (usuario) {
+        document.getElementById("nomeUsuario").textContent = usuario.nome;
+
+        document.getElementById("cargoUsuario").textContent = usuario.cargo;
+
+        const aviso = document.getElementById("avisoCargo");
+
+        if (usuario.cargo === "Administrador") {
+          aviso.innerHTML = `
+          Você está conectado como
+          <strong>Administrador</strong>.
+          Aqui você possui uma visão geral dos resultados da GameStore.
+        `;
+        } else {
+          aviso.innerHTML = `
+          Você está conectado como
+          <strong>Gerente</strong>.
+          Utilize estes indicadores para acompanhar o desempenho da operação.
+        `;
+        }
+      }
+
+      function dinheiro(valor) {
+        return Number(valor).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+      }
+
+      async function carregarRelatorio() {
+        const mensagem = document.getElementById("mensagem");
+
+        try {
+          mensagem.textContent = "";
+
+          const resposta = await fetch("/api/relatorios/resumo");
+
+          if (!resposta.ok) {
+            throw new Error("Não foi possível carregar o relatório.");
+          }
+
+          const dados = await resposta.json();
+
+          const totalProdutos = Number(dados.total_produtos || 0);
+
+          const pedidosAbertos = Number(dados.pedidos_abertos || 0);
+
+          const totalVendas = Number(dados.total_vendas || 0);
+
+          const faturamento = Number(dados.faturamento || 0);
+
+          const ticketMedio = totalVendas > 0 ? faturamento / totalVendas : 0;
+
+          const totalConsiderado = totalVendas + pedidosAbertos;
+
+          const percentualAbertos =
+            totalConsiderado > 0
+              ? (pedidosAbertos / totalConsiderado) * 100
+              : 0;
+
+          document.getElementById("totalProdutos").textContent = totalProdutos;
+
+          document.getElementById("pedidosAbertos").textContent =
+            pedidosAbertos;
+
+          document.getElementById("totalVendas").textContent = totalVendas;
+
+          document.getElementById("faturamento").textContent =
+            dinheiro(faturamento);
+
+          document.getElementById("ticketMedio").textContent =
+            dinheiro(ticketMedio);
+
+          document.getElementById("percentualAbertos").textContent =
+            `${percentualAbertos.toFixed(1)}%`;
+
+          document.getElementById("barraAbertos").style.width = `${Math.min(
+            percentualAbertos,
+            100,
+          )}%`;
+        } catch (erro) {
+          mensagem.textContent = erro.message;
+        }
+      }
+
+      document.getElementById("btnSair").addEventListener("click", function () {
+        sairDoSistema();
+      });
+
+      carregarRelatorio();
+    </script>
+  </body>
+</html>

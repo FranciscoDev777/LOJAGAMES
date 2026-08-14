@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Histórico</title>
+
+    <script src="/permissoes.js"></script>
+
+    <script>
+      verificarPermissao("historico");
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #090b18;
+        color: white;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #11152a;
+        border-right: 1px solid #242947;
+        padding: 25px 18px;
+        position: fixed;
+        left: 0;
+        top: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 35px;
+        padding: 0 10px;
+      }
+
+      .logo-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        font-size: 22px;
+      }
+
+      .logo h2 {
+        font-size: 22px;
+      }
+
+      .logo span {
+        color: #8c7eff;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: #aeb3ca;
+        padding: 13px 15px;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .menu a:hover,
+      .menu a.ativo {
+        color: white;
+        background: #272d52;
+      }
+
+      .sair {
+        margin-top: 35px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2a1732;
+        color: #ff7890;
+        font-weight: bold;
+      }
+
+      .main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .topbar p {
+        color: #9298b0;
+        font-size: 14px;
+      }
+
+      .usuario {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        border-radius: 11px;
+        padding: 10px 14px;
+        text-align: right;
+      }
+
+      .usuario strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .usuario span {
+        color: #9298b0;
+        font-size: 11px;
+      }
+
+      .aviso {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        border-radius: 13px;
+        padding: 15px 18px;
+        margin-bottom: 25px;
+        color: #aeb4ce;
+        font-size: 13px;
+      }
+
+      .aviso strong {
+        color: #9d92ff;
+      }
+
+      .filtros {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 25px;
+
+        display: grid;
+        grid-template-columns: 1fr 220px 140px;
+        gap: 12px;
+        align-items: end;
+      }
+
+      .grupo label {
+        display: block;
+        color: #cdd1e3;
+        font-size: 13px;
+        margin-bottom: 7px;
+      }
+
+      .grupo input,
+      .grupo select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #343956;
+        border-radius: 9px;
+        background: #0e1328;
+        color: white;
+        outline: none;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 9px;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+      }
+
+      .card {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 15px;
+        padding: 20px;
+      }
+
+      .card span {
+        display: block;
+        color: #9298b0;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .card strong {
+        font-size: 26px;
+      }
+
+      .verde {
+        color: #5ee6a8;
+      }
+
+      .roxo {
+        color: #9a8dff;
+      }
+
+      .azul {
+        color: #73b8ff;
+      }
+
+      .painel {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 16px;
+        padding: 25px;
+      }
+
+      .painel h2 {
+        margin-bottom: 20px;
+        font-size: 19px;
+      }
+
+      .tabela-container {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+      }
+
+      th,
+      td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #262c4b;
+        text-align: left;
+        font-size: 13px;
+      }
+
+      th {
+        color: #969cb6;
+        font-weight: normal;
+      }
+
+      td {
+        color: #e8eaf4;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        background: #282f59;
+        color: #bbb5ff;
+      }
+
+      .status-finalizado {
+        background: #17392e;
+        color: #62e8ae;
+      }
+
+      .status-cancelado {
+        background: #3a1d28;
+        color: #ff8599;
+      }
+
+      .valor {
+        color: #5ee6a8;
+        font-weight: bold;
+      }
+
+      .vazio {
+        text-align: center;
+        color: #858ba4;
+        padding: 35px;
+      }
+
+      @media (max-width: 1000px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+
+        .filtros {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🎮</div>
+        <h2>Game<span>Store</span></h2>
+      </div>
+
+      <nav class="menu">
+        <a href="/dashboard.html"> 🏠 Dashboard </a>
+
+        <a href="/produtos.html"> 🎮 Produtos </a>
+
+        <a href="/setores.html"> 🏢 Setores </a>
+
+        <a href="/usuarios.html"> 👤 Usuários </a>
+
+        <a href="/pedidos.html"> 🛒 Novo Pedido </a>
+
+        <a href="/acompanhamento.html"> 📦 Acompanhamento </a>
+
+        <a href="/caixa.html"> 💰 Fluxo de Caixa </a>
+
+        <a href="/historico.html" class="ativo"> 📜 Histórico </a>
+
+        <a href="/relatorios.html"> 📊 Relatórios </a>
+      </nav>
+
+      <button class="sair" id="btnSair">Sair</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Histórico de Vendas</h1>
+
+          <p>Consulte os pedidos registrados na GameStore.</p>
+        </div>
+
+        <div class="usuario">
+          <strong id="nomeUsuario"> Usuário </strong>
+
+          <span id="cargoUsuario"> Cargo </span>
+        </div>
+      </header>
+
+      <div id="avisoCargo" class="aviso"></div>
+
+      <section class="filtros">
+        <div class="grupo">
+          <label>Buscar</label>
+
+          <input
+            type="text"
+            id="busca"
+            placeholder="Cliente, senha ou número do pedido"
+          />
+        </div>
+
+        <div class="grupo">
+          <label>Status</label>
+
+          <select id="filtroStatus">
+            <option value="">Todos</option>
+            <option value="Recebido">Recebido</option>
+            <option value="Em separação">Em separação</option>
+            <option value="Pronto para retirada">Pronto para retirada</option>
+            <option value="Pago">Pago</option>
+            <option value="Finalizado">Finalizado</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+
+        <button class="btn" id="btnLimpar">Limpar</button>
+      </section>
+
+      <section class="cards">
+        <div class="card">
+          <span>Total de pedidos</span>
+
+          <strong id="totalPedidos" class="roxo"> 0 </strong>
+        </div>
+
+        <div class="card">
+          <span>Vendas finalizadas</span>
+
+          <strong id="totalFinalizados" class="verde"> 0 </strong>
+        </div>
+
+        <div class="card">
+          <span>Valor finalizado</span>
+
+          <strong id="valorFinalizado" class="azul"> R$ 0,00 </strong>
+        </div>
+      </section>
+
+      <section class="painel">
+        <h2>📜 Pedidos</h2>
+
+        <div class="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Senha</th>
+                <th>Pagamento</th>
+                <th>Status</th>
+                <th>Valor</th>
+                <th>Data</th>
+              </tr>
+            </thead>
+
+            <tbody id="listaHistorico"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const usuario = obterUsuarioAtual();
+
+      if (usuario) {
+        document.getElementById("nomeUsuario").textContent = usuario.nome;
+
+        document.getElementById("cargoUsuario").textContent = usuario.cargo;
+
+        const aviso = document.getElementById("avisoCargo");
+
+        if (usuario.cargo === "Atendente") {
+          aviso.innerHTML = `
+          Você está conectado como
+          <strong>Atendente</strong>.
+          Aqui você pode consultar os pedidos e vendas registrados.
+        `;
+        } else if (usuario.cargo === "Caixa") {
+          aviso.innerHTML = `
+          Você está conectado no
+          <strong>Caixa</strong>.
+          Aqui você pode consultar o histórico das vendas.
+        `;
+        } else {
+          aviso.innerHTML = `
+          Você possui acesso gerencial ao
+          <strong>Histórico de Vendas</strong>.
+        `;
+        }
+      }
+
+      let todosPedidos = [];
+
+      function dinheiro(valor) {
+        return Number(valor).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+      }
+
+      function classeStatus(status) {
+        if (status === "Finalizado") {
+          return "status status-finalizado";
+        }
+
+        if (status === "Cancelado") {
+          return "status status-cancelado";
+        }
+
+        return "status";
+      }
+
+      async function carregarHistorico() {
+        try {
+          const resposta = await fetch("/api/pedidos");
+
+          todosPedidos = await resposta.json();
+
+          aplicarFiltros();
+        } catch (erro) {
+          document.getElementById("listaHistorico").innerHTML = `
+
+            <tr>
+
+              <td
+                colspan="7"
+                class="vazio"
+              >
+                Erro ao carregar histórico.
+              </td>
+
+            </tr>
+
+          `;
+        }
+      }
+
+      function aplicarFiltros() {
+        const busca = document
+          .getElementById("busca")
+          .value.trim()
+          .toLowerCase();
+
+        const status = document.getElementById("filtroStatus").value;
+
+        const filtrados = todosPedidos.filter((pedido) => {
+          const correspondeBusca =
+            !busca ||
+            String(pedido.id).includes(busca) ||
+            String(pedido.cliente || "")
+              .toLowerCase()
+              .includes(busca) ||
+            String(pedido.senha_cliente || "")
+              .toLowerCase()
+              .includes(busca);
+
+          const correspondeStatus = !status || pedido.status === status;
+
+          return correspondeBusca && correspondeStatus;
+        });
+
+        renderizarTabela(filtrados);
+
+        atualizarResumo(filtrados);
+      }
+
+      function renderizarTabela(pedidos) {
+        const lista = document.getElementById("listaHistorico");
+
+        lista.innerHTML = "";
+
+        if (pedidos.length === 0) {
+          lista.innerHTML = `
+
+          <tr>
+
+            <td
+              colspan="7"
+              class="vazio"
+            >
+              Nenhum pedido encontrado.
+            </td>
+
+          </tr>
+
+        `;
+
+          return;
+        }
+
+        pedidos.forEach((pedido) => {
+          const linha = document.createElement("tr");
+
+          const data = new Date(pedido.data_criacao).toLocaleString("pt-BR");
+
+          linha.innerHTML = `
+
+            <td>
+              #${pedido.id}
+            </td>
+
+            <td>
+              ${pedido.cliente || "-"}
+            </td>
+
+            <td>
+              ${pedido.senha_cliente}
+            </td>
+
+            <td>
+              ${pedido.forma_pagamento || "Pendente"}
+            </td>
+
+            <td>
+
+              <span
+                class="${classeStatus(pedido.status)}"
+              >
+                ${pedido.status}
+              </span>
+
+            </td>
+
+            <td class="valor">
+              ${dinheiro(pedido.valor_total)}
+            </td>
+
+            <td>
+              ${data}
+            </td>
+
+          `;
+
+          lista.appendChild(linha);
+        });
+      }
+
+      function atualizarResumo(pedidos) {
+        const finalizados = pedidos.filter(
+          (pedido) => pedido.status === "Finalizado",
+        );
+
+        const valor = finalizados.reduce(
+          (total, pedido) => total + Number(pedido.valor_total),
+          0,
+        );
+
+        document.getElementById("totalPedidos").textContent = pedidos.length;
+
+        document.getElementById("totalFinalizados").textContent =
+          finalizados.length;
+
+        document.getElementById("valorFinalizado").textContent =
+          dinheiro(valor);
+      }
+
+      document
+        .getElementById("busca")
+        .addEventListener("input", aplicarFiltros);
+
+      document
+        .getElementById("filtroStatus")
+        .addEventListener("change", aplicarFiltros);
+
+      document
+        .getElementById("btnLimpar")
+        .addEventListener("click", function () {
+          document.getElementById("busca").value = "";
+
+          document.getElementById("filtroStatus").value = "";
+
+          aplicarFiltros();
+        });
+
+      document.getElementById("btnSair").addEventListener("click", function () {
+        sairDoSistema();
+      });
+
+      carregarHistorico();
+    </script>
+  </body>
+</html>

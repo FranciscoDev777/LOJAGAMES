@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>GameStore | Acompanhamento</title>
+
+    <script src="/permissoes.js"></script>
+
+    <script>
+      verificarPermissao("acompanhamento");
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #090b18;
+        color: white;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #11152a;
+        border-right: 1px solid #242947;
+        padding: 25px 18px;
+        position: fixed;
+        left: 0;
+        top: 0;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 35px;
+        padding: 0 10px;
+      }
+
+      .logo-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6858f6, #9547f0);
+        font-size: 22px;
+      }
+
+      .logo h2 {
+        font-size: 22px;
+      }
+
+      .logo span {
+        color: #8c7eff;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: #aeb3ca;
+        padding: 13px 15px;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .menu a:hover,
+      .menu a.ativo {
+        color: white;
+        background: #272d52;
+      }
+
+      .sair {
+        margin-top: 35px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2a1732;
+        color: #ff7890;
+        font-weight: bold;
+      }
+
+      .main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .topbar p {
+        color: #9298b0;
+        font-size: 14px;
+      }
+
+      .usuario-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .usuario {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        border-radius: 10px;
+        padding: 10px 14px;
+        text-align: right;
+      }
+
+      .usuario strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .usuario span {
+        color: #9298b0;
+        font-size: 11px;
+      }
+
+      .atualizar {
+        border: none;
+        padding: 11px 18px;
+        border-radius: 9px;
+        cursor: pointer;
+        color: white;
+        background: #272e55;
+      }
+
+      .aviso {
+        background: #151a32;
+        border: 1px solid #252b4b;
+        border-radius: 13px;
+        padding: 15px 18px;
+        margin-bottom: 25px;
+        color: #aeb4ce;
+        font-size: 13px;
+      }
+
+      .aviso strong {
+        color: #9d92ff;
+      }
+
+      .resumo {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .resumo-card {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        padding: 18px;
+        border-radius: 14px;
+      }
+
+      .resumo-card span {
+        display: block;
+        color: #9298b0;
+        font-size: 12px;
+        margin-bottom: 7px;
+      }
+
+      .resumo-card strong {
+        font-size: 25px;
+      }
+
+      .pedidos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .pedido {
+        background: #12172e;
+        border: 1px solid #242a4a;
+        border-radius: 15px;
+        padding: 20px;
+      }
+
+      .pedido-topo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .pedido-id {
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .status {
+        font-size: 11px;
+        padding: 6px 9px;
+        border-radius: 20px;
+        background: #282f59;
+        color: #c3bdff;
+      }
+
+      .pedido-info {
+        border-top: 1px solid #252b4a;
+        border-bottom: 1px solid #252b4a;
+        padding: 14px 0;
+        margin-bottom: 16px;
+      }
+
+      .pedido-info p {
+        color: #a4aac1;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .pedido-info p:last-child {
+        margin-bottom: 0;
+      }
+
+      .valor {
+        color: #5ee6a8;
+        font-weight: bold;
+      }
+
+      .acoes {
+        display: grid;
+        gap: 8px;
+      }
+
+      .acoes button {
+        width: 100%;
+        border: none;
+        border-radius: 8px;
+        padding: 10px;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
+      }
+
+      .btn-separacao {
+        background: #5947d9;
+      }
+
+      .btn-pronto {
+        background: #2364aa;
+      }
+
+      .btn-pagar {
+        background: #16855b;
+      }
+
+      .btn-retirar {
+        background: #6f42c1;
+      }
+
+      .btn-cancelar {
+        background: #5c2631;
+        color: #ff9aaa !important;
+      }
+
+      .sem-acao {
+        color: #8f95ac;
+        text-align: center;
+        padding: 10px;
+        font-size: 12px;
+        background: #191f3b;
+        border-radius: 8px;
+      }
+
+      .finalizado {
+        color: #5ee6a8;
+        text-align: center;
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      .cancelado {
+        color: #ff788e;
+        text-align: center;
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      .vazio {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: #8f95ac;
+        background: #12172e;
+        padding: 50px;
+        border-radius: 15px;
+        border: 1px solid #242a4a;
+      }
+
+      .mensagem {
+        position: fixed;
+        right: 25px;
+        bottom: 25px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        background: #1b2340;
+        border: 1px solid #343c66;
+        display: none;
+        z-index: 10;
+      }
+
+      .mensagem.sucesso {
+        display: block;
+        color: #5ee6a8;
+      }
+
+      .mensagem.erro {
+        display: block;
+        color: #ff788e;
+      }
+
+      @media (max-width: 1200px) {
+        .pedidos {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .resumo {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🎮</div>
+
+        <h2>Game<span>Store</span></h2>
+      </div>
+
+      <nav class="menu">
+        <a href="/dashboard.html"> 🏠 Dashboard </a>
+
+        <a href="/produtos.html"> 🎮 Produtos </a>
+
+        <a href="/setores.html"> 🏢 Setores </a>
+
+        <a href="/usuarios.html"> 👤 Usuários </a>
+
+        <a href="/pedidos.html"> 🛒 Novo Pedido </a>
+
+        <a href="/acompanhamento.html" class="ativo"> 📦 Acompanhamento </a>
+
+        <a href="/caixa.html"> 💰 Fluxo de Caixa </a>
+
+        <a href="/historico.html"> 📜 Histórico </a>
+
+        <a href="/relatorios.html"> 📊 Relatórios </a>
+      </nav>
+
+      <button class="sair" id="btnSair">Sair</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Acompanhamento de Pedidos</h1>
+
+          <p>Controle o fluxo dos pedidos em tempo real.</p>
+        </div>
+
+        <div class="usuario-area">
+          <div class="usuario">
+            <strong id="nomeUsuario"> Usuário </strong>
+
+            <span id="cargoUsuario"> Cargo </span>
+          </div>
+
+          <button class="atualizar" onclick="carregarPedidos()">
+            ↻ Atualizar
+          </button>
+        </div>
+      </header>
+
+      <div id="avisoCargo" class="aviso"></div>
+
+      <section class="resumo">
+        <div class="resumo-card">
+          <span>Recebidos</span>
+          <strong id="qtdRecebidos">0</strong>
+        </div>
+
+        <div class="resumo-card">
+          <span>Em separação</span>
+          <strong id="qtdSeparacao">0</strong>
+        </div>
+
+        <div class="resumo-card">
+          <span>Prontos</span>
+          <strong id="qtdProntos">0</strong>
+        </div>
+
+        <div class="resumo-card">
+          <span>Finalizados</span>
+          <strong id="qtdFinalizados">0</strong>
+        </div>
+      </section>
+
+      <section class="pedidos" id="listaPedidos"></section>
+    </main>
+
+    <div id="mensagem" class="mensagem"></div>
+
+    <script>
+      const usuario = obterUsuarioAtual();
+
+      if (usuario) {
+        document.getElementById("nomeUsuario").textContent = usuario.nome;
+
+        document.getElementById("cargoUsuario").textContent = usuario.cargo;
+
+        configurarAviso();
+      }
+
+      function configurarAviso() {
+        const aviso = document.getElementById("avisoCargo");
+
+        if (usuario.cargo === "Administrador" || usuario.cargo === "Gerente") {
+          aviso.innerHTML = `
+          Você possui acesso completo ao fluxo do pedido.
+        `;
+        } else if (usuario.cargo === "Estoque") {
+          aviso.innerHTML = `
+          Setor <strong>Estoque</strong>:
+          você pode iniciar a separação e marcar pedidos como prontos.
+        `;
+        } else if (usuario.cargo === "Caixa") {
+          aviso.innerHTML = `
+          Setor <strong>Caixa</strong>:
+          você pode registrar o pagamento dos pedidos prontos.
+        `;
+        } else if (usuario.cargo === "Retirada") {
+          aviso.innerHTML = `
+          Setor <strong>Retirada</strong>:
+          você pode confirmar a retirada dos pedidos pagos.
+        `;
+        }
+      }
+
+      function dinheiro(valor) {
+        return Number(valor).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+      }
+
+      function mostrarMensagem(texto, tipo = "sucesso") {
+        const mensagem = document.getElementById("mensagem");
+
+        mensagem.textContent = texto;
+
+        mensagem.className = `mensagem ${tipo}`;
+
+        setTimeout(() => {
+          mensagem.className = "mensagem";
+        }, 2500);
+      }
+
+      async function alterarStatus(id, status) {
+        try {
+          const resposta = await fetch(`/api/pedidos/${id}/status`, {
+            method: "PUT",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              status,
+            }),
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem);
+          }
+
+          mostrarMensagem(`Pedido #${id}: ${status}`);
+
+          await carregarPedidos();
+        } catch (erro) {
+          mostrarMensagem(erro.message, "erro");
+        }
+      }
+
+      async function registrarPagamento(id) {
+        const formaPagamento = prompt(
+          "Forma de pagamento: Pix, Dinheiro, Cartão de crédito ou Cartão de débito",
+        );
+
+        if (!formaPagamento) {
+          return;
+        }
+
+        try {
+          const resposta = await fetch(`/api/pedidos/${id}/pagamento`, {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              forma_pagamento: formaPagamento,
+            }),
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem);
+          }
+
+          mostrarMensagem("Pagamento registrado!");
+
+          await carregarPedidos();
+        } catch (erro) {
+          mostrarMensagem(erro.message, "erro");
+        }
+      }
+
+      async function registrarRetirada(id) {
+        try {
+          const resposta = await fetch(`/api/pedidos/${id}/retirada`, {
+            method: "PUT",
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(dados.mensagem);
+          }
+
+          mostrarMensagem("Pedido retirado e finalizado!");
+
+          await carregarPedidos();
+        } catch (erro) {
+          mostrarMensagem(erro.message, "erro");
+        }
+      }
+
+      function botoesPedido(pedido) {
+        const cargo = usuario.cargo;
+
+        const acessoTotal = cargo === "Administrador" || cargo === "Gerente";
+
+        // RECEBIDO
+        if (pedido.status === "Recebido") {
+          if (acessoTotal || cargo === "Estoque") {
+            return `
+            <button
+              class="btn-separacao"
+              onclick="alterarStatus(
+                ${pedido.id},
+                'Em separação'
+              )"
+            >
+              Iniciar separação
+            </button>
+
+            ${
+              acessoTotal
+                ? `
+                  <button
+                    class="btn-cancelar"
+                    onclick="alterarStatus(
+                      ${pedido.id},
+                      'Cancelado'
+                    )"
+                  >
+                    Cancelar pedido
+                  </button>
+                `
+                : ""
+            }
+          `;
+          }
+
+          return `
+          <div class="sem-acao">
+            Aguardando separação pelo estoque.
+          </div>
+        `;
+        }
+
+        // EM SEPARAÇÃO
+        if (pedido.status === "Em separação") {
+          if (acessoTotal || cargo === "Estoque") {
+            return `
+            <button
+              class="btn-pronto"
+              onclick="alterarStatus(
+                ${pedido.id},
+                'Pronto para retirada'
+              )"
+            >
+              Marcar como pronto
+            </button>
+          `;
+          }
+
+          return `
+          <div class="sem-acao">
+            Pedido em separação.
+          </div>
+        `;
+        }
+
+        // PRONTO
+        if (pedido.status === "Pronto para retirada") {
+          if (acessoTotal || cargo === "Caixa") {
+            return `
+            <button
+              class="btn-pagar"
+              onclick="registrarPagamento(
+                ${pedido.id}
+              )"
+            >
+              Registrar pagamento
+            </button>
+          `;
+          }
+
+          return `
+          <div class="sem-acao">
+            Aguardando pagamento no caixa.
+          </div>
+        `;
+        }
+
+        // PAGO
+        if (pedido.status === "Pago") {
+          if (acessoTotal || cargo === "Retirada") {
+            return `
+            <button
+              class="btn-retirar"
+              onclick="registrarRetirada(
+                ${pedido.id}
+              )"
+            >
+              Confirmar retirada
+            </button>
+          `;
+          }
+
+          return `
+          <div class="sem-acao">
+            Aguardando retirada pelo cliente.
+          </div>
+        `;
+        }
+
+        if (pedido.status === "Finalizado") {
+          return `
+          <div class="finalizado">
+            ✓ Venda finalizada
+          </div>
+        `;
+        }
+
+        if (pedido.status === "Cancelado") {
+          return `
+          <div class="cancelado">
+            Pedido cancelado
+          </div>
+        `;
+        }
+
+        return "";
+      }
+
+      async function carregarPedidos() {
+        const lista = document.getElementById("listaPedidos");
+
+        try {
+          const resposta = await fetch("/api/pedidos");
+
+          const pedidos = await resposta.json();
+
+          lista.innerHTML = "";
+
+          let recebidos = 0;
+          let separacao = 0;
+          let prontos = 0;
+          let finalizados = 0;
+
+          if (pedidos.length === 0) {
+            lista.innerHTML = `
+            <div class="vazio">
+              Nenhum pedido registrado.
+            </div>
+          `;
+
+            return;
+          }
+
+          pedidos.forEach((pedido) => {
+            if (pedido.status === "Recebido") {
+              recebidos++;
+            }
+
+            if (pedido.status === "Em separação") {
+              separacao++;
+            }
+
+            if (pedido.status === "Pronto para retirada") {
+              prontos++;
+            }
+
+            if (pedido.status === "Finalizado") {
+              finalizados++;
+            }
+
+            const card = document.createElement("div");
+
+            card.className = "pedido";
+
+            card.innerHTML = `
+
+              <div class="pedido-topo">
+
+                <span class="pedido-id">
+                  Pedido #${pedido.id}
+                </span>
+
+                <span class="status">
+                  ${pedido.status}
+                </span>
+
+              </div>
+
+              <div class="pedido-info">
+
+                <p>
+                  👤 Cliente:
+                  ${pedido.cliente || "-"}
+                </p>
+
+                <p>
+                  🔑 Senha:
+                  <strong>
+                    ${pedido.senha_cliente}
+                  </strong>
+                </p>
+
+                <p>
+                  💳 Pagamento:
+                  ${pedido.forma_pagamento || "Pendente"}
+                </p>
+
+                <p>
+                  💰 Total:
+                  <span class="valor">
+                    ${dinheiro(pedido.valor_total)}
+                  </span>
+                </p>
+
+                ${
+                  pedido.observacao
+                    ? `
+                      <p>
+                        📝 ${pedido.observacao}
+                      </p>
+                    `
+                    : ""
+                }
+
+              </div>
+
+              <div class="acoes">
+                ${botoesPedido(pedido)}
+              </div>
+
+            `;
+
+            lista.appendChild(card);
+          });
+
+          document.getElementById("qtdRecebidos").textContent = recebidos;
+
+          document.getElementById("qtdSeparacao").textContent = separacao;
+
+          document.getElementById("qtdProntos").textContent = prontos;
+
+          document.getElementById("qtdFinalizados").textContent = finalizados;
+        } catch (erro) {
+          lista.innerHTML = `
+          <div class="vazio">
+            Erro ao carregar pedidos.
+          </div>
+        `;
+        }
+      }
+
+      document.getElementById("btnSair").addEventListener("click", function () {
+        sairDoSistema();
+      });
+
+      carregarPedidos();
+
+      setInterval(carregarPedidos, 5000);
+    </script>
+  </body>
+</html>
